@@ -68,14 +68,19 @@ h1{font:400 clamp(22px,4vw,28px)/1.15 var(--slab);color:var(--mark)}
 
 .list{background:var(--sheet);padding-block:34px 44px}
 .list h2{font:400 24px/1.2 var(--slab)}
-.row{border-bottom:1px solid var(--line)}
-.row summary{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 0;cursor:pointer;list-style:none}
+.row{border-bottom:1px solid var(--line);position:relative}
+.tools{position:absolute;top:14px;right:0;display:flex;gap:8px}
+.tools button{min-height:44px;padding:6px 12px;border-color:var(--line);background:var(--sheet)}
+.row .go{display:block;color:var(--mark);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
+.row details[open] .go :first-child,.row details:not([open]) .go :last-child{display:none}
+.row summary{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 172px 14px 0;cursor:pointer;list-style:none}
 .row summary::-webkit-details-marker{display:none}
 .mini{--c:var(--jade);border:1.5px solid var(--line);border-top:7px solid var(--c);background:var(--paper);color:var(--c);text-align:center;line-height:1.1;padding:4px 0 5px;font-size:12px;font-weight:600}
 .mini.sun{--c:var(--red)}
 .mini b{display:block;font:400 27px/1.1 var(--slab)}
 .row strong{display:block;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
 .row .sub{color:var(--soft);font-size:15px}
+.nb{white-space:nowrap}
 .row .left{font-weight:700;color:var(--mark);white-space:nowrap}
 .row .left.near{color:var(--alert)}
 .row .more{padding:0 0 20px}
@@ -110,7 +115,9 @@ dialog .bar{margin-top:22px}
 .err{color:var(--alert);font-weight:600;margin-top:10px}
 textarea{min-height:120px;resize:vertical}
 #toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:9;background:var(--ink);color:var(--wall);padding:10px 18px;border-radius:4px;display:flex;gap:14px;align-items:center;width:max-content;max-width:92vw}
-@media(max-width:400px){.row summary{grid-template-columns:56px minmax(0,1fr)}.row .left{grid-column:2}}
+@media(max-width:640px){.row summary{grid-template-columns:56px minmax(0,1fr);padding-right:78px;min-height:124px;align-items:start;align-content:start}.row .left{grid-column:2}.tools{flex-direction:column}}
+.leaps{columns:2 260px;column-gap:40px;padding:0;list-style:none}.leaps li{margin:0 0 8px}
+#ed .bar{position:sticky;bottom:-24px;margin:10px 0 -24px;padding:12px 0 24px;background:var(--sheet)}
 </style>
 </head>
 <body>
@@ -133,6 +140,11 @@ textarea{min-height:120px;resize:vertical}
       <li>Công thức đã được đối chiếu với bảng của Đài thiên văn Hồng Kông, sau khi chỉnh về giờ Bắc Kinh. <a href="https://www.hko.gov.hk/en/gts/time/calendar/text/files/T2027e.txt">HKO</a></li>
       <li>Trước năm 1976, miền Bắc và miền Nam có lúc dùng múi giờ khác nhau, nên đổi từ ngày dương có thể lệch. <a href="https://www.xemamlich.uhm.vn/histcal.html">Lịch sử lịch Việt Nam</a></li>
       <li>Giỗ tháng nhuận và ngày 30 làm theo lệ từng nhà. Bạn chọn được trong từng ngày giỗ.</li></ul></details>
+    <details><summary>Tháng nhuận các năm tới</summary><ul class="leaps" id="leaps"></ul><ul>
+      <li>Năm âm lịch thường ngắn hơn năm dương lịch khoảng 11 ngày, nên cứ 19 năm có 7 năm thêm một tháng.</li>
+      <li>Giữa hai tháng có Đông chí, nếu thừa một tháng thì tháng đầu tiên không có trung khí là tháng nhuận. Trung khí là 12 mốc chia đều đường đi của Mặt Trời. <a href="https://www.xemamlich.uhm.vn/calrules.html">Quy tắc tính âm lịch, Hồ Ngọc Đức</a></li>
+      <li>Lấy năm chia cho 19 chỉ biết năm nào nhuận, không biết nhuận tháng nào. Trang này tính vị trí Mặt Trăng và Mặt Trời để biết đúng tháng.</li>
+      <li>Mất vào tháng nhuận thì thường làm giỗ vào tháng thường cùng tên. Nhà bạn có lệ khác thì chọn lại khi sửa ngày giỗ. <a href="https://www.xemlicham.com/app/doi-ngay-am-sang-duong">Cách tính ngày giỗ, xemlicham.com</a></li></ul></details>
     <footer><p><b>© 2027 kensoloko.</b> Dùng miễn phí hoàn toàn. Không quảng cáo, không cần đăng ký.</p></footer>
   </section>
 </main>
@@ -145,7 +157,7 @@ textarea{min-height:120px;resize:vertical}
   <div id="solar"><label class="f">Ngày mất theo dương lịch<input class="fi" id="fs" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="DD/MM/YYYY"></label><p class="hint" id="fh" role="status"></p></div>
   <div id="lunar">
     <div class="two"><label class="f">Ngày âm<select class="fi" id="fd"></select></label><label class="f">Tháng âm<select class="fi" id="fo"></select></label></div>
-    <label class="tick"><input type="checkbox" id="fl">Mất vào tháng nhuận</label>
+    <label class="tick"><input type="checkbox" id="fl">Mất vào tháng nhuận</label><p class="hint" id="lh" role="status"></p>
   </div>
   <div id="askl"><p class="f" id="al">Năm có lại đúng tháng nhuận đó thì giỗ vào</p><div class="seg" role="group" aria-labelledby="al"><button type="button" data-lr="n">Tháng thường</button><button type="button" data-lr="l">Tháng nhuận</button></div></div>
   <div id="asks"><p class="f" id="as">Năm tháng đó chỉ có 29 ngày thì giỗ vào</p><div class="seg" role="group" aria-labelledby="as"><button type="button" data-sr="b">Ngày 29</button><button type="button" data-sr="a">Mùng 1 tháng sau</button></div></div>
@@ -158,7 +170,7 @@ textarea{min-height:120px;resize:vertical}
   <p>Tải một file gồm mọi ngày giỗ trong 10 năm tới. Lịch của máy sẽ tự báo, kể cả khi không mở trang này.</p>
   <p class="f" id="cl">Nhắc thêm trước ngày giỗ</p>
   <div class="seg" role="group" aria-labelledby="cl"><button data-ah="1">1 ngày</button><button data-ah="3">3 ngày</button><button data-ah="7">7 ngày</button></div>
-  <p class="hint">iPhone: mở file vừa tải rồi chọn Lịch. Android: nếu không mở được file, hãy bấm vào từng ngày giỗ rồi chọn “Google Lịch” ở từng năm. Khi sửa ngày giỗ, hãy tải lại và xóa nhắc cũ.</p>
+  <p class="hint">iPhone: mở file vừa tải rồi chọn Lịch. Android: nếu không mở được file, hãy bấm vào từng ngày giỗ rồi chọn “Google Lịch” ở từng năm. Khi sửa hoặc xóa ngày giỗ ở đây, hãy tự xóa nhắc cũ trong lịch rồi tải lại.</p>
   <div class="bar"><button class="main" id="ics">Tải file lịch (.ics)</button><button data-close>Đóng</button></div></dialog>
 
 <dialog id="tx"><h2 id="xt"></h2><p id="xp"></p><textarea class="fi" id="xa" aria-labelledby="xt"></textarea><div class="bar"><button class="main" id="xy"></button><button data-close>Đóng</button></div></dialog>
@@ -181,14 +193,19 @@ const EN = {
 'Giỗ ai':'Whose anniversary','Giỗ ông nội':'Grandfather','Bạn nhớ ngày nào':'Which date do you know','Ngày âm':'Lunar date','Ngày dương':'Solar date','Ngày mất theo dương lịch':'Solar date of death','Tháng âm':'Lunar month','Mất vào tháng nhuận':'Died in a leap month',
 'Năm có lại đúng tháng nhuận đó thì giỗ vào':'In years with the same leap month, hold it in','Tháng thường':'The regular month','Tháng nhuận':'The leap month','Năm tháng đó chỉ có 29 ngày thì giỗ vào':'In years when that month has only 29 days, hold it on','Ngày 29':'Day 29','Mùng 1 tháng sau':'Day 1 of the next month','Lưu':'Save','Hủy':'Cancel','Đóng':'Close',
 'Đưa vào lịch điện thoại':'Add to phone calendar','Tải một file gồm mọi ngày giỗ trong 10 năm tới. Lịch của máy sẽ tự báo, kể cả khi không mở trang này.':'Download one file with every anniversary for the next 10 years. Your phone’s calendar will remind you, even if you never open this page.',
-'Nhắc thêm trước ngày giỗ':'Also remind me ahead','1 ngày':'1 day','3 ngày':'3 days','7 ngày':'7 days','iPhone: mở file vừa tải rồi chọn Lịch. Android: nếu không mở được file, hãy bấm vào từng ngày giỗ rồi chọn “Google Lịch” ở từng năm. Khi sửa ngày giỗ, hãy tải lại và xóa nhắc cũ.':'iPhone: open the downloaded file and choose Calendar. Android: if the file does not open, tap each anniversary and choose “Google Calendar” for each year. After changing a date, download again and delete the old reminders.','Tải file lịch (.ics)':'Download calendar file (.ics)',
+'Nhắc thêm trước ngày giỗ':'Also remind me ahead','1 ngày':'1 day','3 ngày':'3 days','7 ngày':'7 days','iPhone: mở file vừa tải rồi chọn Lịch. Android: nếu không mở được file, hãy bấm vào từng ngày giỗ rồi chọn “Google Lịch” ở từng năm. Khi sửa hoặc xóa ngày giỗ ở đây, hãy tự xóa nhắc cũ trong lịch rồi tải lại.':'iPhone: open the downloaded file and choose Calendar. Android: if the file does not open, tap each anniversary and choose “Google Calendar” for each year. After editing or deleting one here, delete its old reminders in your calendar, then download again.','Tải file lịch (.ics)':'Download calendar file (.ics)',
 'Hôm nay: {0}, {1} âm lịch':'Today: {0}, lunar {1}','Thêm ngày giỗ':'Add an anniversary','Sửa ngày giỗ':'Edit anniversary','Copy gửi người nhà':'Copy for relatives',
 'Nhập ngày âm, biết ngay ngày dương':'Enter the lunar date, get the solar date','Trang tính sẵn 10 năm tới và đưa nhắc việc vào lịch điện thoại. Mọi thứ nằm trên máy bạn, không cần mạng.':'This page works out the next 10 years and puts reminders in your phone’s calendar. Everything stays on your device, no network needed.',
 'Hôm nay':'Today','Ngày mai':'Tomorrow','Còn {0} ngày':['{0} day left','{0} days left'],'{0}, {1}':'{0}, {1}',
 'mùng {0}':'day {0}','ngày {0}':'day {0}','{0} tháng {1}':'{0}, month {1}','{0} tháng {1} nhuận':'{0}, leap month {1}','tháng {0}':'month {0}','tháng {0} nhuận':'leap month {0}','năm {0}':'{0} year','Tháng {0}, {1}':'{0}/{1}',
-'Tháng thiếu, giỗ ngày 29':'Short month, held on day 29','Tháng thiếu, giỗ mùng 1 tháng sau':'Short month, held on day 1 of the next month','Giỗ vào tháng nhuận':'Held in the leap month',
+'Tháng thiếu, giỗ ngày 29':'Short month, held on day 29','Tháng thiếu, giỗ mùng 1 tháng sau':'Short month, held on day 1 of the next month','Năm có hai tháng {0}, giỗ vào tháng nhuận':'This year has two month {0}s, held in the leap one','Năm có hai tháng {0}, giỗ vào tháng thường':'This year has two month {0}s, held in the regular one',
 'Thêm vào Google Lịch':'Add to Google Calendar','Google Lịch':'Google Calendar','Sửa':'Edit','Xóa':'Delete','Đã xóa {0}':'Deleted {0}','Hoàn tác':'Undo','Đã lưu {0}':'Saved {0}',
-'Lần tới: {0}':'Next: {0}','Hãy nhập tên, ví dụ: Giỗ ông nội.':'Enter a name, for example: Grandfather.','Ngày dương chưa đúng. Nhập theo dạng 31/01/1990.':'Not a valid date. Use day/month/year, like 31/01/1990.','Ngày mất không thể ở tương lai.':'The date of death cannot be in the future.',
+'Lần tới: {0}':'Next: {0}','Xem 10 năm tới':'See the next 10 years','Thu gọn':'Show less',
+'Tháng {0} nhuận đã có vào các năm {1}.':'Leap month {0} occurred in {1}.','Từ năm 1900 đến nay chưa có tháng {0} nhuận. Hãy kiểm tra lại tháng.':'There has been no leap month {0} since 1900. Please check the month.','Lần tới là năm {0}.':'The next is in {0}.',
+'Tháng nhuận các năm tới':'Leap months in the coming years','Năm âm lịch thường ngắn hơn năm dương lịch khoảng 11 ngày, nên cứ 19 năm có 7 năm thêm một tháng.':'An ordinary lunar year is about 11 days shorter than a solar year, so 7 years in every 19 get an extra month.',
+'Giữa hai tháng có Đông chí, nếu thừa một tháng thì tháng đầu tiên không có trung khí là tháng nhuận. Trung khí là 12 mốc chia đều đường đi của Mặt Trời.':'When there is one month too many between two winter solstice months, the first month without a major solar term is the leap month. The major terms are 12 points that divide the Sun’s path evenly.',
+'Lấy năm chia cho 19 chỉ biết năm nào nhuận, không biết nhuận tháng nào. Trang này tính vị trí Mặt Trăng và Mặt Trời để biết đúng tháng.':'Dividing the year by 19 only tells you which years have a leap month, not which month it is. This page works out the positions of the Moon and Sun to find the month.',
+'Mất vào tháng nhuận thì thường làm giỗ vào tháng thường cùng tên. Nhà bạn có lệ khác thì chọn lại khi sửa ngày giỗ.':'For a death in a leap month, the anniversary is usually held in the regular month of the same number. If your family does otherwise, change it when editing the anniversary.','Cách tính ngày giỗ, xemlicham.com':'How anniversaries are dated, xemlicham.com (Vietnamese)','Hãy nhập tên, ví dụ: Giỗ ông nội.':'Enter a name, for example: Grandfather.','Ngày dương chưa đúng. Nhập theo dạng 31/01/1990.':'Not a valid date. Use day/month/year, like 31/01/1990.','Ngày mất không thể ở tương lai.':'The date of death cannot be in the future.',
 'Là {0} âm lịch.':'That is lunar {0}.','Là {0} âm lịch. Nếu nhà bạn dùng lịch theo giờ Bắc Kinh lúc đó thì là {1}. Hãy hỏi lại người lớn trong nhà.':'That is lunar {0}. If your family’s calendar followed Beijing time then, it is {1}. Check with an older relative.',
 'Chọn “Ngày âm” để sửa nếu nhà bạn nhớ khác.':'Choose “Lunar date” to change it if your family remembers differently.',
 'Còn {0} ngày: {1}':['{0} day left: {1}','{0} days left: {1}'],'{0} âm lịch, tức {1}':'Lunar {0}, which is {1}','Xuất lại lịch giỗ':'Export the anniversaries again','File lịch đã hết 10 năm. Mở trang Nhớ ngày giỗ và tải file mới.':'The 10 years in this file are over. Open the page and download a new file.',
@@ -236,10 +253,13 @@ const readDmy = t => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t.trim()
 
 // the day an anniversary is held in lunar year y
 function held(e, y) {
-  const leap = e.l && e.lr === 'l' && V.month(e.m, y, true), x = leap || V.month(e.m, y);
+  const twin = V.month(e.m, y, true), leap = e.l && e.lr === 'l' && twin, x = leap || V.month(e.m, y);
   const short = e.d > x.n, j = x.s + (short && e.sr === 'b' ? x.n : e.d) - 1;
-  return { j, y, note: short ? _(e.sr === 'b' ? 'Tháng thiếu, giỗ ngày 29' : 'Tháng thiếu, giỗ mùng 1 tháng sau') : leap ? _('Giỗ vào tháng nhuận') : '' };
+  return { j, y, note: [twin && _(leap ? 'Năm có hai tháng {0}, giỗ vào tháng nhuận' : 'Năm có hai tháng {0}, giỗ vào tháng thường', mon(e.m)), short && _(e.sr === 'b' ? 'Tháng thiếu, giỗ ngày 29' : 'Tháng thiếu, giỗ mùng 1 tháng sau')].filter(Boolean).join('. ') };
 }
+// lunar years that had leap month m; before 1976 either time zone may have been in use, so count both
+const leapYears = (m, a, b) => { const o = []; for (let y = a; y <= b; y++) if (V.month(m, y, true) || (y < 1976 && Lunar.cn.month(m, y, true))) o.push(y); return o; };
+const leapOf = y => { for (let m = 1; m <= 12; m++) { const x = V.month(m, y, true); if (x) return x; } return null; };
 function coming(e, count = YEARS) { const t = now(), out = []; for (let y = V.of(t).y - 1; out.length < count; y++) { const h = held(e, y); if (h.j >= t) out.push(h); } return out; }
 const away = j => { const n = j - now(); return n === 0 ? _('Hôm nay') : n === 1 ? _('Ngày mai') : _('Còn {0} ngày', n); };
 const sorted = () => S.list.map(e => ({ e, h: coming(e, 1)[0] })).sort((a, b) => a.h.j - b.h.j || a.e.n.localeCompare(b.e.n, 'vi'));
@@ -255,10 +275,12 @@ function paint() {
   $('hero').innerHTML = sheet(day, turn) + (first
     ? `<div><h2>${same.map(x => esc(x.e.n)).join('<br>')}</h2><p class="when"><b>${away(day)}</b></p>${same.filter(x => x.h.note).map(x => `<p class="why">${x.h.note}</p>`).join('')}<div class="acts"><button class="main" data-act="cal">${_('Đưa vào lịch điện thoại')}</button><button data-act="add">${_('Thêm ngày giỗ')}</button><button data-act="share">${_('Copy gửi người nhà')}</button></div></div>`
     : `<div><h2>${_('Nhập ngày âm, biết ngay ngày dương')}</h2><p class="why">${_('Trang tính sẵn 10 năm tới và đưa nhắc việc vào lịch điện thoại. Mọi thứ nằm trên máy bạn, không cần mạng.')}</p><div class="acts"><button class="main" data-act="add">${_('Thêm ngày giỗ')}</button></div></div>`);
-  const open = new Set([...document.querySelectorAll('.row[open]')].map(x => x.dataset.id));
+  const open = new Set([...document.querySelectorAll('.row details[open]')].map(x => x.dataset.id));
   $('list').hidden = !first;
-  $('rows').innerHTML = L.map(({ e, h }) => { const c = Lunar.civil(h.j); return `<details class="row" data-id="${e.id}" ${open.has(e.id) ? 'open' : ''}><summary><span class="mini ${Lunar.weekday(h.j) ? '' : 'sun'}"><b>${c.d}</b>${_('Tháng {0}, {1}', c.m, c.y).replace(/^Tháng (\d+), (\d+)$/, '$1/$2')}</span><span><strong>${esc(e.n)}</strong><span class="sub">${lun(e.d, e.m, e.l)}, ${wday(h.j)}</span></span><span class="left ${h.j - t <= 7 ? 'near' : ''}">${away(h.j)}</span></summary>
-    <div class="more"><ul class="years">${coming(e).map(h => `<li><span>${full(h.j)}${h.note ? `<small>${h.note}</small>` : ''}</span><a target="_blank" rel="noopener" href="${esc(gcal(e, h))}" aria-label="${_('Thêm vào Google Lịch')}: ${dmy(h.j)}">${_('Google Lịch')}</a></li>`).join('')}</ul><div class="bar"><button data-edit="${e.id}">${_('Sửa')}</button><button class="danger" data-del="${e.id}">${_('Xóa')}</button></div></div></details>`; }).join('');
+  $('rows').innerHTML = L.map(({ e, h }) => { const c = Lunar.civil(h.j); return `<div class="row"><details data-id="${e.id}" ${open.has(e.id) ? 'open' : ''}><summary><span class="mini ${Lunar.weekday(h.j) ? '' : 'sun'}"><b>${c.d}</b>${_('Tháng {0}, {1}', c.m, c.y).replace(/^Tháng (\d+), (\d+)$/, '$1/$2')}</span><span><strong>${esc(e.n)}</strong><span class="sub">${lun(e.d, e.m, e.l)}, <span class="nb">${wday(h.j)}</span></span><span class="go"><span>${_('Xem 10 năm tới')}</span><span>${_('Thu gọn')}</span></span></span><span class="left ${h.j - t <= 7 ? 'near' : ''}">${away(h.j)}</span></summary>
+    <div class="more"><ul class="years">${coming(e).map(h => `<li><span>${full(h.j)}${h.note ? `<small>${h.note}</small>` : ''}</span><a target="_blank" rel="noopener" href="${esc(gcal(e, h))}" aria-label="${_('Thêm vào Google Lịch')}: ${dmy(h.j)}">${_('Google Lịch')}</a></li>`).join('')}</ul></div></details><div class="tools"><button data-edit="${e.id}" aria-label="${_('Sửa')}: ${esc(e.n)}">${_('Sửa')}</button><button class="danger" data-del="${e.id}" aria-label="${_('Xóa')}: ${esc(e.n)}">${_('Xóa')}</button></div></div>`; }).join('');
+  const ly = []; for (let y = l.y; ly.length < 8; y++) { const x = leapOf(y); if (x && x.s + x.n > t) ly.push(`<li><b>${y}</b>: ${_('tháng {0} nhuận', mon(x.m))}, ${dmy(x.s)} – ${dmy(x.s + x.n - 1)}</li>`); }
+  $('leaps').innerHTML = ly.join('');
   for (const b of document.querySelectorAll('[data-ah]')) b.setAttribute('aria-pressed', +b.dataset.ah === S.ahead);
 }
 
@@ -286,6 +308,9 @@ function form() {
   const j = mode === 's' ? readDmy($('fs').value) : 0, good = mode === 'a' || (j && j <= now());
   $('solar').hidden = mode === 'a'; $('lunar').hidden = mode === 's';
   $('askl').hidden = !good || !D.l; $('asks').hidden = !good || D.d !== 30; $('pv').hidden = !good;
+  $('lh').hidden = !D.l;
+  if (D.l) { const y = V.of(now()).y, past = leapYears(D.m, 1900, y).filter(x => x < y || V.month(D.m, x, true).s <= now()), next = leapYears(D.m, y, 2100).find(x => !past.includes(x));
+    $('lh').textContent = (past.length ? _('Tháng {0} nhuận đã có vào các năm {1}.', mon(D.m), past.join(', ')) : _('Từ năm 1900 đến nay chưa có tháng {0} nhuận. Hãy kiểm tra lại tháng.', mon(D.m))) + (next ? ' ' + _('Lần tới là năm {0}.', next) : ''); }
   if (mode === 's') {
     let h = '';
     if (good) { const a = V.of(j), b = Lunar.cn.of(j), A = lun(a.d, a.m, a.l), B = lun(b.d, b.m, b.l); // before 1976 parts of the country counted at UTC+8

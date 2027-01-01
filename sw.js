@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever a file in CORE changes.
-const VERSION = 'ngay-gio-1';
+const VERSION = 'ngay-gio-2';
 const CORE = ['./', 'index.html', 'lunar.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'fonts/alfa-latin.woff2', 'fonts/alfa-vietnamese.woff2',
   ...['400', '600', '700'].flatMap(w => [`fonts/bvp-${w}-latin.woff2`, `fonts/bvp-${w}-vietnamese.woff2`])];
