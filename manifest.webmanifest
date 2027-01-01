@@ -1,0 +1,17 @@
+{
+  "name": "Nhớ ngày giỗ",
+  "short_name": "Ngày giỗ",
+  "description": "Ngày giỗ theo âm lịch Việt Nam, có ngày dương 10 năm tới và nhắc trong lịch điện thoại.",
+  "lang": "vi",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dce8e2",
+  "theme_color": "#0a6847",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
